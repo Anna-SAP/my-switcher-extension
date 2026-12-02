@@ -124,7 +124,8 @@ If the default Firefox artifact is locked by the browser, the packager falls bac
 
 ### 🔧 Compatibility Notes
 
-- `src/lib/popup-state.ts` prefers extension sync storage and falls back to `localStorage` in preview mode or runtime failure.
+- `src/lib/popup-state.ts` prefers extension sync storage and falls back to `localStorage` in preview mode or when extension storage cannot be read. A page always reads and writes the same store; a failed write is reported instead of being redirected elsewhere.
+- Custom apps are split across `customApps_<n>` sync items (with `customAppsChunkCount`) to stay under the 8 KB per-item `storage.sync` quota. Lists saved by older versions under a single `customApps` item are still read and are migrated on the next save.
 - Import accepts either the structured My Switcher backup payload or a raw custom app array, but rejects malformed entries and unsupported schema versions.
 
 ---
@@ -228,5 +229,6 @@ npm run package:firefox
 
 ### 🔧 兼容性说明
 
-- `src/lib/popup-state.ts` 会优先使用扩展同步存储，在预览环境或运行时失败时回退到 `localStorage`。
+- `src/lib/popup-state.ts` 会优先使用扩展同步存储，在预览环境或无法读取扩展存储时回退到 `localStorage`。同一页面的读写始终使用同一个存储；写入失败会直接提示，而不会被悄悄写到别处。
+- 自定义应用会拆分保存在多个 `customApps_<n>` 同步条目中（配合 `customAppsChunkCount`），以避开 `storage.sync` 单条 8 KB 的配额。旧版本保存在单个 `customApps` 条目中的数据仍可读取，并会在下次保存时迁移。
 - 导入功能既支持 My Switcher 的结构化备份，也支持原始自定义应用数组，但会拒绝非法条目和不支持的 schema 版本。

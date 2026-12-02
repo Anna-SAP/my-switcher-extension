@@ -295,7 +295,11 @@ export default function App() {
       return true;
     } catch (error) {
       console.error('Failed to persist popup state.', error);
-      setStatusMessage('Failed to sync popup settings.');
+      setStatusMessage(
+        error instanceof Error && error.message
+          ? `Not saved: ${error.message}`
+          : 'Failed to sync popup settings.',
+      );
       setStatusVariant('error');
       return false;
     }
@@ -437,13 +441,16 @@ export default function App() {
       },
     ];
 
+    // Save first so the list on screen never shows an app that was not stored.
+    if (!(await persistState({customApps: nextCustomApps}))) {
+      return;
+    }
+
     setPopupState((currentState) => ({
       ...currentState,
       customApps: nextCustomApps,
     }));
-
     closeCustomForm();
-    await persistState({customApps: nextCustomApps});
   }
 
   async function handleExportCustomApps() {
@@ -501,12 +508,7 @@ export default function App() {
         return;
       }
 
-      closeCustomForm();
-      setPopupState((currentState) => ({
-        ...currentState,
-        customApps: importedCustomApps,
-      }));
-
+      // Save first so a failed import keeps showing the list that is stored.
       const isPersisted = await persistState(
         {customApps: importedCustomApps},
         {preserveStatusMessage: true},
@@ -515,6 +517,11 @@ export default function App() {
         return;
       }
 
+      closeCustomForm();
+      setPopupState((currentState) => ({
+        ...currentState,
+        customApps: importedCustomApps,
+      }));
       setStatusMessage(
         importedCustomApps.length > 0
           ? `Imported ${importedCustomApps.length} custom apps from ${selectedFile.name}.`
@@ -549,12 +556,14 @@ export default function App() {
       (_app, currentIndex) => currentIndex !== targetIndex,
     );
 
+    if (!(await persistState({customApps: nextCustomApps}))) {
+      return;
+    }
+
     setPopupState((currentState) => ({
       ...currentState,
       customApps: nextCustomApps,
     }));
-
-    await persistState({customApps: nextCustomApps});
   }
 
   const isDarkMode = popupState.theme === 'dark';

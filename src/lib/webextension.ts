@@ -1,6 +1,8 @@
 type StorageArea = {
-  get(keys: string[]): Promise<Record<string, unknown>>;
+  // `null` reads every item in the storage area.
+  get(keys: string[] | null): Promise<Record<string, unknown>>;
   set(items: Record<string, unknown>): Promise<void>;
+  remove(keys: string[]): Promise<void>;
 };
 
 type PermissionDetails = {
@@ -64,6 +66,11 @@ function createChromeAdapter(chromeApi: any): BrowserApi {
             chromeApi.storage.sync.set(items, () => resolve());
           });
         },
+        remove(keys) {
+          return callbackToPromise<void>((resolve) => {
+            chromeApi.storage.sync.remove(keys, () => resolve());
+          });
+        },
       },
       local: {
         get(keys) {
@@ -74,6 +81,11 @@ function createChromeAdapter(chromeApi: any): BrowserApi {
         set(items) {
           return callbackToPromise<void>((resolve) => {
             chromeApi.storage.local.set(items, () => resolve());
+          });
+        },
+        remove(keys) {
+          return callbackToPromise<void>((resolve) => {
+            chromeApi.storage.local.remove(keys, () => resolve());
           });
         },
       },

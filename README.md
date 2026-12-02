@@ -122,6 +122,16 @@ If the default Firefox artifact is locked by the browser, the packager falls bac
 - 🟧 Firefox AMO:
   Update `browser_specific_settings.gecko.id` in `extension/manifest.firefox.json` before publishing.
 
+### 🚀 Automated Releases
+
+Every push to `main`, which includes every merged pull request, runs `.github/workflows/release.yml`:
+
+1. If `v<version>` from `extension/manifest.json` is already released, the patch version is bumped (for example `1.0.7` → `1.0.8`) in both manifests, `package.json` and `package-lock.json`, and committed to `main` as `chore(release): v<version>`.
+2. The extension is type-checked and packaged for Chrome and Firefox.
+3. A GitHub release `v<version>` is published with both packages, marked as the latest release, with notes generated from the merged pull requests.
+
+To release a minor or major version instead, set it in your pull request with `node scripts/set-version.mjs 1.1.0`; the workflow publishes that version as-is. The workflow can also be started by hand from the Actions tab ("Run workflow").
+
 ### 🔧 Compatibility Notes
 
 - `src/lib/popup-state.ts` prefers extension sync storage and falls back to `localStorage` in preview mode or when extension storage cannot be read. A page always reads and writes the same store; a failed write is reported instead of being redirected elsewhere.
@@ -226,6 +236,16 @@ npm run package:firefox
   建议保持最小权限集，当前 Chrome manifest 仅申请了 `storage`。
 - 🟧 Firefox AMO：
   发布前请先更新 `extension/manifest.firefox.json` 中的 `browser_specific_settings.gecko.id`。
+
+### 🚀 自动发布
+
+每次推送到 `main`（包括每个合并的 Pull Request）都会运行 `.github/workflows/release.yml`：
+
+1. 如果 `extension/manifest.json` 中的版本 `v<版本号>` 已经发布过，会自动把补丁版本号加一（例如 `1.0.7` → `1.0.8`），同步写入两个 manifest、`package.json` 和 `package-lock.json`，并以 `chore(release): v<版本号>` 提交到 `main`。
+2. 进行类型检查，并打包 Chrome 和 Firefox 版本。
+3. 发布 GitHub Release `v<版本号>`，附带两个安装包，标记为最新版本（Latest），发布说明根据合并的 Pull Request 自动生成。
+
+如需发布次版本或主版本，在 Pull Request 中运行 `node scripts/set-version.mjs 1.1.0` 设置版本号即可，工作流会直接发布该版本。也可以在 Actions 页面手动点击 "Run workflow" 触发。
 
 ### 🔧 兼容性说明
 
